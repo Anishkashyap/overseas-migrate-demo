@@ -235,135 +235,139 @@
   let remaining = CONFIG.carouselInterval;
   let startedAt = 0;
 
-  hero.style.setProperty('--interval', `${CONFIG.carouselInterval}ms`);
+  if (hero && viewport && slides.length && dotsWrap) {
+    hero.style.setProperty('--interval', `${CONFIG.carouselInterval}ms`);
 
-  // Build dots
-  const dots = slides.map((_, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'dot';
-    b.setAttribute('aria-label', `Go to slide ${i + 1}`);
-    b.addEventListener('click', () => { goTo(i); });
-    dotsWrap.appendChild(b);
-    return b;
-  });
-  slides.forEach((s, i) => { if (i !== 0) s.style.transform = 'translateX(100%)'; });
-
-  function updateDots() {
-    dots.forEach((d, i) => {
-      if (i === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+    // Build dots
+    const dots = slides.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot';
+      b.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      b.addEventListener('click', () => { goTo(i); });
+      dotsWrap.appendChild(b);
+      return b;
     });
-  }
+    slides.forEach((s, i) => { if (i !== 0) s.style.transform = 'translateX(100%)'; });
 
-  function goTo(index, dir) {
-    index = (index + slides.length) % slides.length;
-    if (animating || index === current) return;
-    animating = true;
-    dir = dir || (index > current ? 1 : -1);
-
-    const outgoing = slides[current];
-    const incoming = slides[index];
-
-    // Place incoming slide off-screen without animating
-    incoming.style.transition = 'none';
-    incoming.style.transform = `translateX(${dir * 100}%)`;
-    incoming.classList.add('is-moving');
-    void incoming.offsetWidth; // force reflow
-    incoming.style.transition = '';
-
-    outgoing.classList.add('is-moving');
-    requestAnimationFrame(() => {
-      incoming.style.transform = 'translateX(0)';
-      outgoing.style.transform = `translateX(${-dir * 100}%)`;
-      incoming.classList.add('is-active');
-      outgoing.classList.remove('is-active');
-    });
-
-    incoming.removeAttribute('aria-hidden');
-    outgoing.setAttribute('aria-hidden', 'true');
-    current = index;
-    updateDots();
-
-    setTimeout(() => {
-      // Park the outgoing slide on the right, ready for next time
-      outgoing.style.transition = 'none';
-      outgoing.style.transform = 'translateX(100%)';
-      outgoing.classList.remove('is-moving');
-      incoming.classList.remove('is-moving');
-      void outgoing.offsetWidth;
-      outgoing.style.transition = '';
-      animating = false;
-    }, prefersReducedMotion ? 50 : 950);
-
-    // Restart autoplay countdown for the new slide
-    remaining = CONFIG.carouselInterval;
-    if (timer !== null) { clearTimeout(timer); timer = null; }
-    syncAutoplay();
-  }
-  const next = () => goTo(current + 1, 1);
-  const prev = () => goTo(current - 1, -1);
-
-  function shouldRun() {
-    return !manuallyStopped && !Object.values(pauseReasons).some(Boolean);
-  }
-  function syncAutoplay() {
-    const run = shouldRun();
-    hero.classList.toggle('is-playing', !manuallyStopped);
-    hero.classList.toggle('is-stopped', manuallyStopped);
-    hero.classList.toggle('is-paused-hover', !run && !manuallyStopped);
-    if (run && timer === null) {
-      startedAt = Date.now();
-      timer = setTimeout(() => { timer = null; remaining = CONFIG.carouselInterval; next(); }, remaining);
-    } else if (!run && timer !== null) {
-      clearTimeout(timer);
-      timer = null;
-      remaining = Math.max(400, remaining - (Date.now() - startedAt));
+    function updateDots() {
+      dots.forEach((d, i) => {
+        if (i === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      });
     }
-  }
 
-  nextBtn.addEventListener('click', next);
-  prevBtn.addEventListener('click', prev);
-  toggleBtn.addEventListener('click', () => {
-    manuallyStopped = !manuallyStopped;
-    toggleBtn.setAttribute('aria-label', manuallyStopped ? 'Play slideshow' : 'Pause slideshow');
-    if (!manuallyStopped) remaining = CONFIG.carouselInterval;
+    function goTo(index, dir) {
+      index = (index + slides.length) % slides.length;
+      if (animating || index === current) return;
+      animating = true;
+      dir = dir || (index > current ? 1 : -1);
+
+      const outgoing = slides[current];
+      const incoming = slides[index];
+
+      // Place incoming slide off-screen without animating
+      incoming.style.transition = 'none';
+      incoming.style.transform = `translateX(${dir * 100}%)`;
+      incoming.classList.add('is-moving');
+      void incoming.offsetWidth; // force reflow
+      incoming.style.transition = '';
+
+      outgoing.classList.add('is-moving');
+      requestAnimationFrame(() => {
+        incoming.style.transform = 'translateX(0)';
+        outgoing.style.transform = `translateX(${-dir * 100}%)`;
+        incoming.classList.add('is-active');
+        outgoing.classList.remove('is-active');
+      });
+
+      incoming.removeAttribute('aria-hidden');
+      outgoing.setAttribute('aria-hidden', 'true');
+      current = index;
+      updateDots();
+
+      setTimeout(() => {
+        // Park the outgoing slide on the right, ready for next time
+        outgoing.style.transition = 'none';
+        outgoing.style.transform = 'translateX(100%)';
+        outgoing.classList.remove('is-moving');
+        incoming.classList.remove('is-moving');
+        void outgoing.offsetWidth;
+        outgoing.style.transition = '';
+        animating = false;
+      }, prefersReducedMotion ? 50 : 950);
+
+      // Restart autoplay countdown for the new slide
+      remaining = CONFIG.carouselInterval;
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      syncAutoplay();
+    }
+    const next = () => goTo(current + 1, 1);
+    const prev = () => goTo(current - 1, -1);
+
+    function shouldRun() {
+      return !manuallyStopped && !Object.values(pauseReasons).some(Boolean);
+    }
+    function syncAutoplay() {
+      const run = shouldRun();
+      hero.classList.toggle('is-playing', !manuallyStopped);
+      hero.classList.toggle('is-stopped', manuallyStopped);
+      hero.classList.toggle('is-paused-hover', !run && !manuallyStopped);
+      if (run && timer === null) {
+        startedAt = Date.now();
+        timer = setTimeout(() => { timer = null; remaining = CONFIG.carouselInterval; next(); }, remaining);
+      } else if (!run && timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+        remaining = Math.max(400, remaining - (Date.now() - startedAt));
+      }
+    }
+
+    if (nextBtn) nextBtn.addEventListener('click', next);
+    if (prevBtn) prevBtn.addEventListener('click', prev);
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        manuallyStopped = !manuallyStopped;
+        toggleBtn.setAttribute('aria-label', manuallyStopped ? 'Play slideshow' : 'Pause slideshow');
+        if (!manuallyStopped) remaining = CONFIG.carouselInterval;
+        syncAutoplay();
+      });
+    }
+
+    // Pause on hover / keyboard focus / hidden tab / open modal
+    viewport.addEventListener('mouseenter', () => { pauseReasons.hover = true; syncAutoplay(); });
+    viewport.addEventListener('mouseleave', () => { pauseReasons.hover = false; syncAutoplay(); });
+    viewport.addEventListener('focusin', e => {
+      if (e.target.matches(':focus-visible')) { pauseReasons.focus = true; syncAutoplay(); }
+    });
+    viewport.addEventListener('focusout', () => { pauseReasons.focus = false; syncAutoplay(); });
+    document.addEventListener('visibilitychange', () => { pauseReasons.hidden = document.hidden; syncAutoplay(); });
+    document.addEventListener('app:ready', () => { pauseReasons.loading = false; syncAutoplay(); });
+    document.addEventListener('modal:toggle', e => { pauseReasons.modal = e.detail.open; syncAutoplay(); });
+
+    // Keyboard arrows
+    viewport.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); prev(); }
+    });
+
+    // Swipe (touch / pen)
+    let touchStart = null;
+    viewport.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;
+      touchStart = { x: e.clientX, y: e.clientY };
+    });
+    viewport.addEventListener('pointerup', e => {
+      if (!touchStart) return;
+      const dx = e.clientX - touchStart.x;
+      const dy = e.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) (dx < 0 ? next : prev)();
+    });
+    viewport.addEventListener('pointercancel', () => { touchStart = null; });
+
+    updateDots();
     syncAutoplay();
-  });
-
-  // Pause on hover / keyboard focus / hidden tab / open modal
-  viewport.addEventListener('mouseenter', () => { pauseReasons.hover = true; syncAutoplay(); });
-  viewport.addEventListener('mouseleave', () => { pauseReasons.hover = false; syncAutoplay(); });
-  viewport.addEventListener('focusin', e => {
-    if (e.target.matches(':focus-visible')) { pauseReasons.focus = true; syncAutoplay(); }
-  });
-  viewport.addEventListener('focusout', () => { pauseReasons.focus = false; syncAutoplay(); });
-  document.addEventListener('visibilitychange', () => { pauseReasons.hidden = document.hidden; syncAutoplay(); });
-  document.addEventListener('app:ready', () => { pauseReasons.loading = false; syncAutoplay(); });
-  document.addEventListener('modal:toggle', e => { pauseReasons.modal = e.detail.open; syncAutoplay(); });
-
-  // Keyboard arrows
-  viewport.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
-    if (e.key === 'ArrowLeft')  { e.preventDefault(); prev(); }
-  });
-
-  // Swipe (touch / pen)
-  let touchStart = null;
-  viewport.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return;
-    touchStart = { x: e.clientX, y: e.clientY };
-  });
-  viewport.addEventListener('pointerup', e => {
-    if (!touchStart) return;
-    const dx = e.clientX - touchStart.x;
-    const dy = e.clientY - touchStart.y;
-    touchStart = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) (dx < 0 ? next : prev)();
-  });
-  viewport.addEventListener('pointercancel', () => { touchStart = null; });
-
-  updateDots();
-  syncAutoplay();
+  }
 
   /* ---------------------------------------------------------
      CONSULTATION FORM MODAL
