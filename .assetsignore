@@ -1,0 +1,9 @@
+.git/
+.wrangler/
+.DS_Store
+.gitignore
+.assetsignore
+.htaccess
+vercel.json
+google-sheets/
+README.md
