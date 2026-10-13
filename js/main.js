@@ -78,9 +78,30 @@
   const nav = $('#primary-nav');
   const dropdownItems = $$('.has-dropdown');
 
-  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  let headerScrolled = null;
+  const onScroll = () => {
+    const scrolled = window.scrollY > 8;
+    if (scrolled !== headerScrolled) {
+      headerScrolled = scrolled;
+      header.classList.toggle('is-scrolled', scrolled);
+    }
+  };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Smooth scroll for in-page navigation anchors without interfering with wheel/trackpad scrolling
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (!href || href === '#' || href.startsWith('#country-')) return;
+    const target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+      if (history.pushState) history.pushState(null, '', href);
+    }
+  });
 
   function setMobileNav(open) {
     navToggle.setAttribute('aria-expanded', String(open));
@@ -185,7 +206,7 @@
 
   // Scroll-spy for top-level nav
   const spyTargets = $$('[data-spy]');
-  const spySections = ['home', 'services', 'process', 'countries'].map(id => document.getElementById(id)).filter(Boolean);
+  const spySections = ['home', 'services', 'countries'].map(id => document.getElementById(id)).filter(Boolean);
   if ('IntersectionObserver' in window) {
     const spy = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -461,12 +482,20 @@
   }
 
   function openModal(opts = {}) {
+    if (!modal) {
+      if (form) {
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        selectOption(fields.country.el, opts.country);
+        selectOption(fields.reason.el, opts.reason);
+        if (fields.name && fields.name.el) fields.name.el.focus();
+      }
+      return;
+    }
     if (modal.open) return;
     lastFocused = document.activeElement;
     if (!successView.hidden) resetForm();
     selectOption(fields.country.el, opts.country);
     selectOption(fields.reason.el, opts.reason);
-    // Don't flag preselected fields as errors on open
     modal.showModal();
     body.classList.add('modal-open');
     document.dispatchEvent(new CustomEvent('modal:toggle', { detail: { open: true } }));
@@ -474,23 +503,24 @@
       requestAnimationFrame(() => fields.name.el.focus());
     }
   }
-  function closeModal() { if (modal.open) modal.close(); }
+  function closeModal() { if (modal && modal.open) modal.close(); }
 
-  modal.addEventListener('close', () => {
-    body.classList.remove('modal-open');
-    document.dispatchEvent(new CustomEvent('modal:toggle', { detail: { open: false } }));
-    if (lastFocused && typeof lastFocused.focus === 'function' && document.contains(lastFocused)) {
-      lastFocused.focus({ preventScroll: true });
-    }
-  });
-  closeBtn.addEventListener('click', closeModal);
-  // Close when clicking the backdrop (but not when a drag started inside the dialog)
-  let downOnBackdrop = false;
-  modal.addEventListener('pointerdown', e => { downOnBackdrop = e.target === modal; });
-  modal.addEventListener('click', e => { if (e.target === modal && downOnBackdrop) closeModal(); });
+  if (modal) {
+    modal.addEventListener('close', () => {
+      body.classList.remove('modal-open');
+      document.dispatchEvent(new CustomEvent('modal:toggle', { detail: { open: false } }));
+      if (lastFocused && typeof lastFocused.focus === 'function' && document.contains(lastFocused)) {
+        lastFocused.focus({ preventScroll: true });
+      }
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    let downOnBackdrop = false;
+    modal.addEventListener('pointerdown', e => { downOnBackdrop = e.target === modal; });
+    modal.addEventListener('click', e => { if (e.target === modal && downOnBackdrop) closeModal(); });
+  }
   $$('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
 
-  // Any element with [data-open-form] opens the popup
+  // Any element with [data-open-form] opens the popup or scrolls to form
   document.addEventListener('click', e => {
     const trigger = e.target.closest('[data-open-form]');
     if (!trigger) return;
@@ -499,113 +529,131 @@
   });
 
   // Submit
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    formError.hidden = true;
+  if (form) {
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      formError.hidden = true;
 
-    const results = Object.keys(fields).map(k => [k, validateField(k)]);
-    const firstInvalid = results.find(([, ok]) => !ok);
-    if (firstInvalid) { fields[firstInvalid[0]].el.focus(); return; }
+      const results = Object.keys(fields).map(k => [k, validateField(k)]);
+      const firstInvalid = results.find(([, ok]) => !ok);
+      if (firstInvalid) { fields[firstInvalid[0]].el.focus(); return; }
 
-    // Honeypot – bots fill hidden fields
-    if (form.elements.website && form.elements.website.value) return;
+      // Honeypot – bots fill hidden fields
+      if (form.elements.website && form.elements.website.value) return;
 
-    const data = Object.fromEntries(Object.keys(fields).map(k => [k, fields[k].el.value.trim()]));
-    data.submittedAt = new Date().toISOString();
-    data.page = location.href;
+      const data = Object.fromEntries(Object.keys(fields).map(k => [k, fields[k].el.value.trim()]));
+      data.submittedAt = new Date().toISOString();
+      data.page = location.href;
 
-    submitBtn.classList.add('is-loading');
-    submitBtn.disabled = true;
+      submitBtn.classList.add('is-loading');
+      submitBtn.disabled = true;
 
-    try {
-      if (CONFIG.formEndpoint) {
-        if (/script\.google\.com/.test(CONFIG.formEndpoint)) {
-          // Google Apps Script web apps don't answer CORS preflights, so send a
-          // "simple" request (text/plain, no-cors). The response is opaque; a
-          // network failure still throws, which we treat as an error.
-          await fetch(CONFIG.formEndpoint, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(data)
-          });
+      try {
+        if (CONFIG.formEndpoint) {
+          if (/script\.google\.com/.test(CONFIG.formEndpoint)) {
+            await fetch(CONFIG.formEndpoint, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(data)
+            });
+          } else {
+            const res = await fetch(CONFIG.formEndpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+          }
         } else {
-          const res = await fetch(CONFIG.formEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(data)
-          });
-          if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+          const leads = JSON.parse(localStorage.getItem('om_leads') || '[]');
+          leads.push(data);
+          localStorage.setItem('om_leads', JSON.stringify(leads));
+          console.info('[Overseas Migrate] Lead captured (demo mode – set CONFIG.formEndpoint):', data);
+          await new Promise(r => setTimeout(r, 800));
         }
-      } else {
-        // Demo mode – no backend configured. Keep a local copy and simulate latency.
-        const leads = JSON.parse(localStorage.getItem('om_leads') || '[]');
-        leads.push(data);
-        localStorage.setItem('om_leads', JSON.stringify(leads));
-        console.info('[Overseas Migrate] Lead captured (demo mode – set CONFIG.formEndpoint):', data);
-        await new Promise(r => setTimeout(r, 800));
+        showSuccess(data);
+      } catch (err) {
+        console.error(err);
+        formError.textContent = 'Sorry, something went wrong while sending your request. Please try again or reach us on WhatsApp.';
+        formError.hidden = false;
+        submitBtn.classList.remove('is-loading');
+        submitBtn.disabled = false;
       }
-      showSuccess(data);
-    } catch (err) {
-      console.error(err);
-      formError.textContent = 'Sorry, something went wrong while sending your request. Please try again or reach us on WhatsApp.';
-      formError.hidden = false;
-      submitBtn.classList.remove('is-loading');
-      submitBtn.disabled = false;
-    }
-  });
+    });
+  }
 
   function showSuccess(data) {
     try { sessionStorage.setItem('om_submitted', '1'); } catch (_) { /* ignore */ }
-    $('#success-name').textContent = data.name.split(/\s+/)[0];
+    const successName = $('#success-name');
+    if (successName) successName.textContent = data.name.split(/\s+/)[0];
     const msg =
       `Hello Overseas Migrate! My name is ${data.name}.\n` +
       `I'd like a free consultation.\n\n` +
       `Reason: ${data.reason}\nDesired country: ${data.country}\nQualification: ${data.qualification}\n` +
       `Email: ${data.email}\nPhone: ${data.phone}`;
-    $('#success-wa').href = waLink(msg);
-    formView.hidden = true;
-    successView.hidden = false;
+    const successWa = $('#success-wa');
+    if (successWa) successWa.href = waLink(msg);
+    if (formView) formView.hidden = true;
+    if (successView) successView.hidden = false;
     const title = $('#success-title');
-    title.focus({ preventScroll: true });
-    modal.querySelector('.modal__main').scrollTop = 0;
+    if (title) title.focus({ preventScroll: true });
+    if (modal) {
+      const modalMain = modal.querySelector('.modal__main');
+      if (modalMain) modalMain.scrollTop = 0;
+    }
   }
 
-  // Auto-open the popup once the loader has gone
+  // Auto-open the popup once the loader has gone (only on pages that have a modal dialog)
   document.addEventListener('app:ready', () => {
+    if (!modal) return;
     let submitted = false;
     try { submitted = sessionStorage.getItem('om_submitted') === '1'; } catch (_) { /* ignore */ }
     if (!submitted) setTimeout(() => openModal(), CONFIG.popupDelay);
   });
 
   /* ---------------------------------------------------------
-     INTERACTIVE EXTRAS – progress bar, spotlight, tilt, magnetic,
-     hero parallax, count-up, back-to-top
+     INTERACTIVE EXTRAS – scroll progress, back-to-top, count-up
      --------------------------------------------------------- */
   (() => {
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
     // Scroll progress + back-to-top
-    const bar = document.createElement('div'); bar.className = 'scroll-progress'; bar.setAttribute('aria-hidden', 'true');
-    const topBtn = document.createElement('button'); topBtn.className = 'back-top'; topBtn.type = 'button';
-    topBtn.setAttribute('aria-label', 'Back to top'); topBtn.textContent = '\u2191';
+    const bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+
+    const topBtn = document.createElement('button');
+    topBtn.className = 'back-top';
+    topBtn.type = 'button';
+    topBtn.setAttribute('aria-label', 'Back to top');
+    topBtn.textContent = '\u2191';
     body.append(bar, topBtn);
+
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
     let ticking = false;
-    const heroContent = $$('.slide__content');
-    const update = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-      topBtn.classList.toggle('is-on', scrollY > 600);
-      if (!prefersReducedMotion && scrollY < innerHeight * 1.2) {
-        heroContent.forEach(c => { c.style.transform = `translate3d(0, ${scrollY * 0.22}px, 0)`; c.style.opacity = Math.max(0, 1 - scrollY / (innerHeight * 0.9)); });
-      }
+    let maxScroll = 0;
+    const updateMetrics = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+    updateMetrics();
+    window.addEventListener('resize', updateMetrics, { passive: true });
+
+    const updateScrollUI = () => {
+      const y = window.scrollY;
+      bar.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, y / maxScroll) : 0})`;
+      topBtn.classList.toggle('is-on', y > 600);
       ticking = false;
     };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
 
-    // Count-up for numbers like "5,000+" / "98%"
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScrollUI);
+      }
+    }, { passive: true });
+    updateScrollUI();
+
+    // Count-up for stats like "5,000+" / "98%"
     $$('.trust__item strong, .trust__item b, [data-count]').forEach(el => {
       const m = el.textContent.trim().match(/^([^\d]*)([\d,]+)(.*)$/);
       if (!m || prefersReducedMotion || !('IntersectionObserver' in window)) return;
@@ -623,79 +671,21 @@
       }, { threshold: 0.6 });
       io.observe(el);
     });
-
-    // Card spotlight (works on touch too via pointermove)
-    const cards = $$('.card, .country');
-    cards.forEach(c => c.addEventListener('pointermove', e => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      c.style.setProperty('--my', `${e.clientY - r.top}px`);
-    }));
-
-    if (!fine || prefersReducedMotion) return;
-
-    // 3D tilt
-    $$('.card, .country, .step').forEach(el => {
-      el.setAttribute('data-tilt', '');
-      el.addEventListener('pointermove', e => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        el.classList.add('is-tilting');
-        el.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-4px)`;
-      });
-      el.addEventListener('pointerleave', () => { el.classList.remove('is-tilting'); el.style.transform = ''; });
-    });
-
-    // Magnetic buttons
-    $$('.btn').forEach(b => {
-      b.setAttribute('data-magnetic', '');
-      b.addEventListener('pointermove', e => {
-        const r = b.getBoundingClientRect();
-        b.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 10}px, ${((e.clientY - r.top) / r.height - .5) * 8}px)`;
-      });
-      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-
-    // Cursor glow
-    const glow = document.createElement('div'); glow.className = 'cursor-glow'; glow.setAttribute('aria-hidden', 'true');
-    body.appendChild(glow);
-    window.addEventListener('pointermove', e => {
-      glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      glow.classList.add('is-on');
-    }, { passive: true });
-    document.addEventListener('mouseleave', () => glow.classList.remove('is-on'));
   })();
 
   /* ---------------------------------------------------------
-     SCROLL-DRIVEN MARQUEE, WORD REVEAL, IMAGE PARALLAX, CURSOR
+     MARQUEE & HEADING WORD REVEAL (CSS-driven, silky smooth)
      --------------------------------------------------------- */
   (() => {
-    // Marquee: duplicate content, drift constantly, speed up with scroll velocity
-    const tracks = $$('.marquee__track').map(track => {
+    // Duplicate marquee groups for seamless infinite CSS marquee animation
+    $$('.marquee__track').forEach(track => {
       const group = track.firstElementChild;
-      for (let i = 0; i < 3; i++) track.appendChild(group.cloneNode(true));
-      return { el: track, dir: Number(track.dataset.dir) || -1, x: 0 };
-    });
-    let lastY = scrollY, vel = 0, last = performance.now(), visible = true;
-    const mq = $('.marquee');
-    if (mq && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(mq);
-    function loop(now) {
-      const dt = Math.min(48, now - last); last = now;
-      const dy = scrollY - lastY; lastY = scrollY;
-      vel += (dy - vel) * 0.12;
-      if (visible && !prefersReducedMotion) {
-        tracks.forEach(t => {
-          const w = t.el.firstElementChild.offsetWidth;
-          if (!w) return;
-          t.x += t.dir * (0.05 * dt + Math.abs(vel) * 1.2) * (vel < 0 ? -1 : 1) * 1;
-          if (t.x <= -w) t.x += w; else if (t.x >= 0) t.x -= w;
-          t.el.style.transform = `translate3d(${t.x}px,0,0)`;
-        });
+      if (group && !track.dataset.cloned) {
+        track.dataset.cloned = 'true';
+        track.appendChild(group.cloneNode(true));
+        track.appendChild(group.cloneNode(true));
       }
-      requestAnimationFrame(loop);
-    }
-    tracks.forEach(t => { t.x = t.dir > 0 ? -1 : 0; });
-    requestAnimationFrame(loop);
+    });
 
     // Word-by-word reveal on section headings
     $$('.section__head h2').forEach(h => {
@@ -716,22 +706,6 @@
       });
       walk(h);
     });
-
-    // Country image parallax (image drifts inside its frame while scrolling)
-    const media = $$('.country__media img');
-    if (!prefersReducedMotion && media.length) {
-      media.forEach(img => { img.style.scale = '1.18'; });
-      const par = () => {
-        media.forEach(img => {
-          const r = img.parentElement.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > innerHeight) return;
-          const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-          img.style.translate = `0 ${(-p * 28).toFixed(1)}px`;
-        });
-      };
-      window.addEventListener('scroll', () => requestAnimationFrame(par), { passive: true });
-      par();
-    }
   })();
 
   /* ---------------------------------------------------------
@@ -779,6 +753,124 @@
       });
     });
 
+    // Mobile View Toggle & Slider Controls
+    const cardsContainer = $('.collage__cards', wrap);
+    const viewToggleBtns = $$('.view-toggle-btn', wrap);
+    const sliderPrevBtn = $('#slider-prev-btn', wrap);
+    const sliderNextBtn = $('#slider-next-btn', wrap);
+    const sliderCounter = $('#slider-counter', wrap);
+    const sliderCountry = $('#slider-country', wrap);
+    const sliderDots = $$('.slider-dot', wrap);
+    const sliderNav = $('#slider-nav', wrap);
+    const sliderDotsContainer = $('#slider-dots', wrap);
+
+    const destinationsMeta = [
+      { key: 'uk', name: 'United Kingdom', num: '01' },
+      { key: 'canada', name: 'Canada', num: '02' },
+      { key: 'australia', name: 'Australia', num: '03' },
+      { key: 'us', name: 'United States', num: '04' },
+      { key: 'germany', name: 'Germany', num: '05' },
+      { key: 'dubai', name: 'Dubai (UAE)', num: '06' },
+      { key: 'japan', name: 'Japan', num: '07' },
+      { key: 'europe', name: 'Europe', num: '08' }
+    ];
+
+    let currentSlideIdx = 0;
+
+    const setViewMode = (mode) => {
+      viewToggleBtns.forEach(btn => {
+        const isActive = btn.dataset.view === mode;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      if (cardsContainer) {
+        cardsContainer.classList.toggle('is-stacked', mode === 'stack');
+      }
+      if (sliderNav) {
+        sliderNav.style.display = mode === 'stack' ? 'none' : '';
+      }
+      if (sliderDotsContainer) {
+        sliderDotsContainer.style.display = mode === 'stack' ? 'none' : '';
+      }
+    };
+
+    viewToggleBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        setViewMode(btn.dataset.view);
+      });
+    });
+
+    const updateSliderUI = (index) => {
+      if (index < 0 || index >= cards.length) return;
+      currentSlideIdx = index;
+      const meta = destinationsMeta[index] || { num: String(index + 1).padStart(2, '0'), name: cards[index]?.dataset?.country || '' };
+      if (sliderCounter) sliderCounter.textContent = `${meta.num} / 08`;
+      if (sliderCountry) sliderCountry.textContent = meta.name;
+
+      sliderDots.forEach((dot, i) => {
+        const isCurrent = i === index;
+        dot.classList.toggle('is-active', isCurrent);
+        dot.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+
+      if (sliderPrevBtn) sliderPrevBtn.disabled = (index === 0);
+      if (sliderNextBtn) sliderNextBtn.disabled = (index === cards.length - 1);
+    };
+
+    const scrollToSlide = (index) => {
+      if (index < 0 || index >= cards.length) return;
+      const targetCard = cards[index];
+      if (targetCard && cardsContainer) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        updateSliderUI(index);
+      }
+    };
+
+    if (sliderPrevBtn) {
+      sliderPrevBtn.addEventListener('click', () => {
+        scrollToSlide(Math.max(0, currentSlideIdx - 1));
+      });
+    }
+
+    if (sliderNextBtn) {
+      sliderNextBtn.addEventListener('click', () => {
+        scrollToSlide(Math.min(cards.length - 1, currentSlideIdx + 1));
+      });
+    }
+
+    sliderDots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        scrollToSlide(i);
+      });
+    });
+
+    // Real-time detection when scrolling/swiping cards horizontally
+    let scrollTimeout;
+    if (cardsContainer) {
+      cardsContainer.addEventListener('scroll', () => {
+        if (anyDesk.matches || cardsContainer.classList.contains('is-stacked')) return;
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          const containerCenter = cardsContainer.getBoundingClientRect().left + cardsContainer.offsetWidth / 2;
+          let closestIdx = 0;
+          let minDistance = Infinity;
+          cards.forEach((card, idx) => {
+            const rect = card.getBoundingClientRect();
+            const cardCenter = rect.left + rect.width / 2;
+            const dist = Math.abs(containerCenter - cardCenter);
+            if (dist < minDistance) {
+              minDistance = dist;
+              closestIdx = idx;
+            }
+          });
+          updateSliderUI(closestIdx);
+        }, 60);
+      }, { passive: true });
+    }
+
+    // Initialize UI on first load
+    updateSliderUI(0);
+
     // Service Filter Chips
     filterChips.forEach(chip => {
       chip.addEventListener('click', () => {
@@ -806,6 +898,17 @@
             li.classList.toggle('is-filtered-out', !match);
           }
         });
+
+        // In slider mode on mobile, auto-scroll to the first matching destination
+        if (!anyDesk.matches && filter !== 'all' && cardsContainer && !cardsContainer.classList.contains('is-stacked')) {
+          const firstMatchIdx = cards.findIndex(c => {
+            const services = (c.dataset.services || '').split(',');
+            return services.includes(filter);
+          });
+          if (firstMatchIdx !== -1) {
+            scrollToSlide(firstMatchIdx);
+          }
+        }
       });
     });
 
@@ -835,19 +938,6 @@
       }
     });
 
-    // Mouse parallax (each card has its own depth --d)
-    stage.addEventListener('pointermove', e => {
-      if (!anyDesk.matches || prefersReducedMotion || e.pointerType === 'touch') return;
-      const r = stage.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
-      cards.forEach(c => {
-        if (c.classList.contains('is-dragging')) return;
-        const d = parseFloat(getComputedStyle(c).getPropertyValue('--d')) || 0;
-        c.style.setProperty('--mx', `${(nx * d * 40).toFixed(1)}px`);
-        c.style.setProperty('--my', `${(ny * d * 30).toFixed(1)}px`);
-      });
-    });
-    stage.addEventListener('pointerleave', () => cards.forEach(c => { c.style.setProperty('--mx', '0px'); c.style.setProperty('--my', '0px'); }));
 
     // Drag to rearrange (desktop). A real drag suppresses the click that would open the form.
     cards.forEach(c => {

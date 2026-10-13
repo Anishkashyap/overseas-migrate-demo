@@ -10,14 +10,34 @@
   <meta name="theme-color" content="#EA580C">
   <meta name="robots" content="index, follow">
 
+  <!-- Canonical -->
+  <link rel="canonical" href="https://www.overseasmigrate.com/">
+
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Overseas Migrate | Visa &amp; Travel Consultation">
+  <meta property="og:site_name" content="Overseas Migrate">
+  <meta property="og:url" content="https://www.overseasmigrate.com/">
+  <meta property="og:title" content="Overseas Migrate | Visa &amp; Immigration Consultation">
   <meta property="og:description"
-    content="Expert visa guidance for the UK, Canada, US, Germany, Japan and Europe. Book your free consultation.">
-  <meta property="og:image" content="images/hero-3.jpg">
+    content="Expert visa guidance for the UK, Canada, US, Germany, Japan and Europe. Book a free consultation today.">
+  <meta property="og:image" content="https://www.overseasmigrate.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_IN">
 
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Overseas Migrate | Visa &amp; Immigration Consultation">
+  <meta name="twitter:description"
+    content="Expert visa guidance for the UK, Canada, US, Germany, Japan and Europe. Book your free consultation.">
+  <meta name="twitter:image" content="https://www.overseasmigrate.com/images/og-image.jpg">
+
+  <!-- Favicon & Touch Icons -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="images/hero-1.jpg" fetchpriority="high">
@@ -40,11 +60,20 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "TravelAgency",
+    "@type": "LocalBusiness",
     "name": "Overseas Migrate",
-    "description": "Visa, immigration and travel consultation for the UK, Canada, US, Germany, Japan and Europe.",
+    "url": "https://www.overseasmigrate.com",
+    "logo": "https://www.overseasmigrate.com/favicon.svg",
+    "description": "Licensed visa, immigration and travel consultation for the UK, Canada, US, Germany, Japan and Europe.",
     "telephone": "+91-99999-99999",
     "email": "hello@overseasmigrate.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "123 Business Avenue, Connaught Place",
+      "addressLocality": "New Delhi",
+      "addressCountry": "IN"
+    },
+    "sameAs": [],
     "areaServed": ["United Kingdom", "Canada", "United States", "Germany", "Japan", "Europe"]
   }
   </script>
@@ -217,7 +246,6 @@
       <nav class="primary-nav" id="primary-nav" aria-label="Primary">
         <ul class="nav-list">
           <li><a class="nav-link" href="#home" data-spy="home">Home</a></li>
-          <li><a class="nav-link" href="about.html">About Us</a></li>
 
           <li class="has-dropdown">
             <button class="nav-link dropdown-toggle" type="button" aria-expanded="false" aria-controls="dd-services"
@@ -248,8 +276,6 @@
                   </svg>Documentation Support</a></li>
             </ul>
           </li>
-
-          <li><a class="nav-link" href="#process" data-spy="process">Process</a></li>
 
           <li class="has-dropdown">
             <button class="nav-link dropdown-toggle" type="button" aria-expanded="false" aria-controls="dd-countries"
@@ -768,6 +794,8 @@
               </div>
             </div>
           </li>
+          <li><a class="nav-link" href="about.html">About Us</a></li>
+          <li><a class="nav-link" href="contact.html">Contact Us</a></li>
         </ul>
 
         <div class="nav-actions">
@@ -1103,6 +1131,76 @@
             <button type="button" class="filter-chip" data-filter="family">Family / Dependent</button>
             <button type="button" class="filter-chip" data-filter="tourist">Tourist Visa</button>
           </div>
+
+          <!-- Mobile View Switcher & Slider Controls (Hidden on desktop >= 900px) -->
+          <div class="collage__mobile-toolbar" aria-label="Mobile destinations navigation">
+            <div class="collage__view-toggle" role="tablist" aria-label="Layout view options">
+              <button type="button" class="view-toggle-btn is-active" id="view-toggle-slider" data-view="slider"
+                role="tab" aria-selected="true">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  aria-hidden="true">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <polyline points="8 10 12 12 8 14" />
+                </svg>
+                <span>Slider View</span>
+              </button>
+              <button type="button" class="view-toggle-btn" id="view-toggle-stack" data-view="stack" role="tab"
+                aria-selected="false">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+                <span>Stack All (8)</span>
+              </button>
+            </div>
+
+            <!-- Slider Control Bar (prev/next, counter, active country) -->
+            <div class="collage__slider-nav" id="slider-nav" aria-label="Slider navigation">
+              <button type="button" class="slider-btn slider-btn--prev" id="slider-prev-btn"
+                aria-label="Previous destination">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+
+              <div class="slider-nav__indicator" id="slider-indicator" aria-live="polite">
+                <span class="slider-nav__counter" id="slider-counter">01 / 08</span>
+                <span class="slider-nav__country" id="slider-country">United Kingdom</span>
+              </div>
+
+              <button type="button" class="slider-btn slider-btn--next" id="slider-next-btn"
+                aria-label="Next destination">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Pagination Dots (UK, CA, AU, US, DE, UAE, JP, EU) -->
+            <div class="collage__dots" id="slider-dots" role="tablist" aria-label="Destination slides">
+              <button type="button" class="slider-dot is-active" data-index="0" data-key="uk"
+                aria-label="01 United Kingdom" role="tab" aria-selected="true"></button>
+              <button type="button" class="slider-dot" data-index="1" data-key="canada" aria-label="02 Canada"
+                role="tab" aria-selected="false"></button>
+              <button type="button" class="slider-dot" data-index="2" data-key="australia" aria-label="03 Australia"
+                role="tab" aria-selected="false"></button>
+              <button type="button" class="slider-dot" data-index="3" data-key="us" aria-label="04 United States"
+                role="tab" aria-selected="false"></button>
+              <button type="button" class="slider-dot" data-index="4" data-key="germany" aria-label="05 Germany"
+                role="tab" aria-selected="false"></button>
+              <button type="button" class="slider-dot" data-index="5" data-key="dubai" aria-label="06 Dubai (UAE)"
+                role="tab" aria-selected="false"></button>
+              <button type="button" class="slider-dot" data-index="6" data-key="japan" aria-label="07 Japan" role="tab"
+                aria-selected="false"></button>
+              <button type="button" class="slider-dot" data-index="7" data-key="europe" aria-label="08 Europe"
+                role="tab" aria-selected="false"></button>
+            </div>
+          </div>
         </div>
         <ol class="collage__list collage__list--left" aria-hidden="true">
           <li data-key="uk"><span>01.</span> United Kingdom</li>
@@ -1435,11 +1533,12 @@
         <h3>Quick Links</h3>
         <ul>
           <li><a href="#home">Home</a></li>
-          <li><a href="about.html">About Us</a></li>
           <li><a href="#services">Services</a></li>
           <li><a href="#process">Process</a></li>
           <li><a href="#countries">Countries</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
         </ul>
       </nav>
 
@@ -1468,7 +1567,7 @@
             </svg><a href="mailto:hello@overseasmigrate.com">hello@overseasmigrate.com</a></li>
           <li><svg class="icon" aria-hidden="true">
               <use href="#i-pin" />
-            </svg><span>123 Business Avenue, Your City, Your Country</span></li>
+            </svg><span>403, Shakuntala Building, Nehru Place, Delhi 110019</span></li>
           <li><svg class="icon" aria-hidden="true">
               <use href="#i-clock" />
             </svg><span>Mon – Sat: 9:30 AM – 6:30 PM</span></li>
@@ -1633,7 +1732,6 @@
   </dialog>
 
   <script src="js/main.js" defer></script>
-  <script src="js/effects.js" defer></script>
 </body>
 
 </html>

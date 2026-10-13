@@ -1,0 +1,4 @@
+# Clean URL routing & 404 handling for Netlify and Cloudflare Pages
+/about      /about.html    200
+/contact    /contact.html  200
+/*          /404.html      404
