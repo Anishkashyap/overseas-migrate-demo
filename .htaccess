@@ -1,16 +1,23 @@
-# Overseas Migrate — Clean URL Slugs & Custom 404 for Apache / cPanel
+# OCP — Clean URL Slugs & Custom 404 for Apache / cPanel
 ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-
-  # Redirect requests ending in .html to extensionless clean slugs
-  RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.html [NC]
-  RewriteRule ^ %1 [R=301,L]
+  RewriteRule (^|/)(\.|google-sheets/|README\.md|wrangler\.json|vercel\.json|_headers|_redirects|CNAME) - [R=404,L,NC]
 
   # Serve .html file behind clean slug if it exists
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}.html -f
   RewriteRule ^(.*)$ $1.html [L]
+</IfModule>
+
+Options -Indexes
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; connect-src 'self'; upgrade-insecure-requests"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>

@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact Us — Head Office, Map &amp; Consultation | Overseas Migrate</title>
+  <title>Contact Us — Delhi Office, Map &amp; Consultation | OCP</title>
   <meta name="description"
-    content="Contact Overseas Migrate at 403 Shakuntala Building, Nehru Place, Delhi. Book a free consultation, chat on WhatsApp, call our helpline, or view interactive Google Maps directions.">
+    content="Contact OCP at 403 Shakuntala Building, Nehru Place, Delhi. Book a free consultation, chat on WhatsApp, call our helpline, or view interactive Google Maps directions.">
   <meta name="theme-color" content="#EA580C">
   <meta name="robots" content="index, follow">
 
@@ -15,9 +15,9 @@
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Overseas Migrate">
+  <meta property="og:site_name" content="OCP">
   <meta property="og:url" content="https://www.overseasmigrate.com/contact">
-  <meta property="og:title" content="Contact Overseas Migrate — Head Office &amp; Consultation">
+  <meta property="og:title" content="Contact OCP — Delhi Office &amp; Consultation">
   <meta property="og:description"
     content="Visit our Nehru Place office in New Delhi or book a free consultation online. Verified visa guidance for UK, Canada, Australia, US &amp; Europe.">
   <meta property="og:image" content="https://www.overseasmigrate.com/images/og-image.jpg">
@@ -27,21 +27,21 @@
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Contact Overseas Migrate — Head Office &amp; Consultation">
+  <meta name="twitter:title" content="Contact OCP — Delhi Office &amp; Consultation">
   <meta name="twitter:description" content="Visit our Nehru Place office in New Delhi or book a free consultation online.">
   <meta name="twitter:image" content="https://www.overseasmigrate.com/images/og-image.jpg">
 
   <!-- Favicon & Touch Icons -->
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="icon" href="favicon.svg?v=ocp2" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=ocp2">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=ocp2">
+  <link rel="shortcut icon" href="favicon.ico?v=ocp2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=ocp3">
   <noscript>
     <style>
       .loader { display: none !important }
@@ -54,15 +54,16 @@
     "@context": "https://schema.org",
     "@type": "ContactPage",
     "url": "https://www.overseasmigrate.com/contact",
-    "name": "Contact Overseas Migrate",
-    "description": "Head office location, interactive Google Map, and visa consultation booking form.",
+    "name": "Contact OCP",
+    "description": "Delhi office location, interactive Google Map, and visa consultation booking form.",
     "mainEntity": {
       "@type": "LocalBusiness",
-      "name": "Overseas Migrate",
+      "name": "OCP",
+      "alternateName": "Overseas Carrier Pathways",
       "telephone": "+91-99999-99999",
       "email": "hello@overseasmigrate.com",
       "url": "https://www.overseasmigrate.com",
-      "logo": "https://www.overseasmigrate.com/favicon.svg",
+      "logo": "https://www.overseasmigrate.com/images/ocp-logo.png",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "403, Shakuntala Building",
@@ -189,23 +190,19 @@
           </svg>
         </span>
       </div>
-      <p class="loader__brand">Overseas<span>Migrate</span></p>
+      <div class="loader__brand"><img src="images/ocp-logo.png" width="600" height="200" alt="OCP"></div>
       <div class="loader__bar" aria-hidden="true"><span></span></div>
-      <p class="sr-only">Loading Contact Overseas Migrate</p>
+      <p class="sr-only">Loading Contact OCP</p>
     </div>
   </div>
 
   <!-- ============ HEADER ============ -->
   <header class="site-header" id="site-header">
     <div class="container nav-wrap">
-      <a class="brand" href="index.html#home" aria-label="Overseas Migrate – home">
-        <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <use href="#i-plane" />
-          </svg>
-        </span>
-        <span class="brand__text">Overseas<b>Migrate</b></span>
-      </a>
+      <a class="brand" href="index.html#home" aria-label="OCP (Overseas Carrier Pathways) – home">
+          <img src="images/ocp-logo.png" width="600" height="200" alt="OCP">
+          <small>Overseas Carrier Pathways</small>
+        </a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"
         aria-label="Open menu">
@@ -229,22 +226,22 @@
               </svg>
             </button>
             <ul class="dropdown" id="dd-services">
-              <li><a href="index.html#service-study"><svg class="icon" aria-hidden="true">
+              <li><a href="index.html#service-study" data-open-form data-reason="Study / Education"><svg class="icon" aria-hidden="true">
                     <use href="#i-grad" />
                   </svg>Study Visa Consultation</a></li>
-              <li><a href="index.html#service-tourist"><svg class="icon" aria-hidden="true">
+              <li><a href="index.html#service-tourist" data-open-form data-reason="Tourism / Visit"><svg class="icon" aria-hidden="true">
                     <use href="#i-plane" />
                   </svg>Tourist &amp; Visit Visa</a></li>
-              <li><a href="index.html#service-work"><svg class="icon" aria-hidden="true">
+              <li><a href="index.html#service-work" data-open-form data-reason="Work / Employment"><svg class="icon" aria-hidden="true">
                     <use href="#i-briefcase" />
                   </svg>Work Visa Guidance</a></li>
-              <li><a href="index.html#service-pr"><svg class="icon" aria-hidden="true">
+              <li><a href="index.html#service-pr" data-open-form data-reason="Permanent Residency / Immigration"><svg class="icon" aria-hidden="true">
                     <use href="#i-home" />
                   </svg>PR &amp; Immigration</a></li>
-              <li><a href="index.html#service-business"><svg class="icon" aria-hidden="true">
+              <li><a href="index.html#service-business" data-open-form data-reason="Business"><svg class="icon" aria-hidden="true">
                     <use href="#i-trend" />
                   </svg>Business &amp; Investor Visa</a></li>
-              <li><a href="index.html#service-docs"><svg class="icon" aria-hidden="true">
+              <li><a href="index.html#service-docs" data-open-form data-reason="Other"><svg class="icon" aria-hidden="true">
                     <use href="#i-file" />
                   </svg>Documentation Support</a></li>
             </ul>
@@ -258,14 +255,14 @@
               </svg>
             </button>
             <ul class="dropdown" id="dd-countries">
-              <li><a href="index.html#country-uk"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>United Kingdom</a></li>
-              <li><a href="index.html#country-canada"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Canada</a></li>
-              <li><a href="index.html#country-australia"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Australia</a></li>
-              <li><a href="index.html#country-us"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>United States</a></li>
-              <li><a href="index.html#country-germany"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Germany</a></li>
-              <li><a href="index.html#country-dubai"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Dubai (UAE)</a></li>
-              <li><a href="index.html#country-japan"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Japan</a></li>
-              <li><a href="index.html#country-europe"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Europe (Schengen)</a></li>
+              <li><a href="index.html#country-uk" data-open-form data-country="UK"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>United Kingdom</a></li>
+              <li><a href="index.html#country-canada" data-open-form data-country="Canada"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Canada</a></li>
+              <li><a href="index.html#country-australia" data-open-form data-country="Australia"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Australia</a></li>
+              <li><a href="index.html#country-us" data-open-form data-country="US"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>United States</a></li>
+              <li><a href="index.html#country-germany" data-open-form data-country="Germany"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Germany</a></li>
+              <li><a href="index.html#country-dubai" data-open-form data-country="Dubai"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Dubai (UAE)</a></li>
+              <li><a href="index.html#country-japan" data-open-form data-country="Japan"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Japan</a></li>
+              <li><a href="index.html#country-europe" data-open-form data-country="Europe"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>Europe (Schengen)</a></li>
             </ul>
           </li>
 
@@ -301,35 +298,17 @@
 
           <span class="page-hero__badge">
             <svg class="icon icon--sm" aria-hidden="true" style="width:14px;height:14px"><use href="#i-pin" /></svg>
-            New Delhi Headquarters &bull; Licensed Global Advisory
+            Nehru Place &bull; New Delhi, India
           </span>
 
           <h1 class="page-hero__title" id="contact-hero-title">
-            Get in Touch with <span>Our Case Officers</span>
+            Contact <span>OCP</span>
           </h1>
 
           <p class="page-hero__lead">
-            Connect directly with certified visa and immigration advisors. Visit our Nehru Place office in New Delhi, call our consultation desk, or submit your profile below for a same-day assessment.
-          </p>
+            Visit our only office in Nehru Place, New Delhi, or use the form below to explore visa requirements.</p>
 
-          <div class="page-hero__stats">
-            <div class="hero-stat-card">
-              <strong data-count>15,000+</strong>
-              <span>Clients Consulted Worldwide</span>
-            </div>
-            <div class="hero-stat-card">
-              <strong data-count>100%</strong>
-              <span>Free Initial Profile Evaluation</span>
-            </div>
-            <div class="hero-stat-card">
-              <strong>Same-Day</strong>
-              <span>Fast Case Assessment Response</span>
-            </div>
-            <div class="hero-stat-card">
-              <strong data-count>6 Days</strong>
-              <span>Mon &ndash; Sat Active Desk Support</span>
-            </div>
-          </div>
+          
         </div>
       </div>
     </section>
@@ -343,7 +322,7 @@
           <span class="eyebrow">REACH OUR ADVISORY DESK</span>
           <h2>We're Here to Answer Every Question</h2>
           <p class="lead" style="margin-bottom: 2rem;">
-            Every visa journey begins with clear, factual guidance. Choose your preferred communication channel below to connect with an authorized case officer.
+            Every visa journey begins with clear, factual guidance. Choose your preferred communication channel below to connect with an OCP advisor.
           </p>
 
           <div class="contact-cards-group">
@@ -403,7 +382,7 @@
                   <strong>Mon &ndash; Sat:</strong> 9:30 AM &ndash; 6:30 PM IST<br>
                   <strong>Sunday:</strong> Closed (WhatsApp emergency desk active)
                 </p>
-                <span style="font-size: 0.85rem; color: #168443; font-weight: 600;">● Office Open Today</span>
+                
               </div>
             </div>
           </div>
@@ -415,8 +394,7 @@
               100% Free Initial Profile Evaluation
             </div>
             <p style="font-size: 0.86rem; color: var(--muted); margin: 0; line-height: 1.5;">
-              We never charge for your first profile assessment. Speak openly with our RCIC and MARA compliant case officers without any upfront commitments.
-            </p>
+              Your first consultation is free. Please keep passport scans and financial records out of general enquiries.</p>
           </div>
         </div>
 
@@ -429,7 +407,7 @@
                 Share a few details and our visa expert will get in touch. All fields are required.
               </p>
 
-              <form id="lead-form" novalidate>
+              <form id="lead-form" method="post" novalidate>
                 <div class="field">
                   <label for="f-name">Full name</label>
                   <input type="text" id="f-name" name="name" autocomplete="name" placeholder="e.g. Priya Sharma" required
@@ -540,7 +518,7 @@
     <section class="contact-map-section" aria-labelledby="map-section-title">
       <div class="container">
         <div style="text-align: center; max-width: 680px; margin: 0 auto 2.5rem;">
-          <span class="eyebrow">HEAD OFFICE LOCATION</span>
+          <span class="eyebrow">DELHI OFFICE LOCATION</span>
           <h2 id="map-section-title">Visit Our New Delhi Advisory Centre</h2>
           <p class="lead">
             Centrally located in Nehru Place, South Delhi's bustling commercial hub with seamless metro access and dedicated consultation cabins.
@@ -553,7 +531,7 @@
           <div class="map-embed-container">
             <iframe
               src="https://maps.google.com/maps?q=403+Shakuntala+Building+Nehru+Place+Delhi&amp;t=&amp;z=16&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
-              title="Overseas Migrate Office Location - 403 Shakuntala Building, Nehru Place, Delhi"
+              title="OCP Office Location - 403 Shakuntala Building, Nehru Place, Delhi"
               style="border:0;"
               allowfullscreen=""
               loading="lazy"
@@ -571,7 +549,7 @@
                 </svg>
               </div>
               <div class="map-address-meta">
-                <p class="badge-label">HEAD OFFICE &amp; VISA OPERATIONS</p>
+                <p class="badge-label">DELHI OFFICE &amp; VISA OPERATIONS</p>
                 <h3>403, Shakuntala Building, Nehru Place, Delhi</h3>
                 <p>New Delhi, Delhi 110019 &middot; 2-minute walk from Nehru Place Metro Station (Violet Line)</p>
               </div>
@@ -637,7 +615,7 @@
             <summary>Can I complete my entire visa process remotely if I cannot visit in person?<svg class="icon" aria-hidden="true">
                 <use href="#i-chevron" />
               </svg></summary>
-            <p>Yes, absolutely! Over 65% of our clients across India and internationally work with us completely remotely via encrypted Google Meet sessions, WhatsApp document submissions, and secure digital signature portals.</p>
+            <p>You can ask for a remote consultation. Some routes still require an in-person appointment for biometrics or an interview.</p>
           </details>
         </div>
       </div>
@@ -649,13 +627,9 @@
   <footer class="footer">
     <div class="container footer__grid">
       <div class="footer__about">
-        <a class="brand brand--light" href="index.html#home" aria-label="Overseas Migrate – back to top">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <use href="#i-plane" />
-            </svg>
-          </span>
-          <span class="brand__text">Overseas<b>Migrate</b></span>
+        <a class="brand brand--light" href="index.html#home" aria-label="OCP (Overseas Carrier Pathways) – back to top">
+          <img src="images/ocp-logo.png" width="600" height="200" alt="OCP">
+          <small>Overseas Carrier Pathways</small>
         </a>
         <p>Trusted visa, immigration and travel consultation for students, professionals, families and travellers.</p>
       </div>
@@ -676,14 +650,14 @@
       <nav aria-label="Footer – countries">
         <h3>Countries</h3>
         <ul>
-          <li><a href="index.html#country-uk">United Kingdom</a></li>
-          <li><a href="index.html#country-canada">Canada</a></li>
-          <li><a href="index.html#country-australia">Australia</a></li>
-          <li><a href="index.html#country-us">United States</a></li>
-          <li><a href="index.html#country-germany">Germany</a></li>
-          <li><a href="index.html#country-dubai">Dubai (UAE)</a></li>
-          <li><a href="index.html#country-japan">Japan</a></li>
-          <li><a href="index.html#country-europe">Europe</a></li>
+          <li><a href="index.html#country-uk" data-open-form data-country="UK">United Kingdom</a></li>
+          <li><a href="index.html#country-canada" data-open-form data-country="Canada">Canada</a></li>
+          <li><a href="index.html#country-australia" data-open-form data-country="Australia">Australia</a></li>
+          <li><a href="index.html#country-us" data-open-form data-country="US">United States</a></li>
+          <li><a href="index.html#country-germany" data-open-form data-country="Germany">Germany</a></li>
+          <li><a href="index.html#country-dubai" data-open-form data-country="Dubai">Dubai (UAE)</a></li>
+          <li><a href="index.html#country-japan" data-open-form data-country="Japan">Japan</a></li>
+          <li><a href="index.html#country-europe" data-open-form data-country="Europe">Europe</a></li>
         </ul>
       </nav>
 
@@ -706,8 +680,7 @@
       </div>
     </div>
     <div class="container footer__bottom">
-      <p class="footer__brand-mark" aria-hidden="true">OverseasMigrate</p>
-      <p>&copy; <span id="year">2026</span> Overseas Migrate. All rights reserved.</p>
+      <p>&copy; <span id="year">2026</span> <strong>OCP</strong>. All rights reserved.</p>
       <p>Visa approvals are at the sole discretion of the issuing authorities.</p>
     </div>
   </footer>
@@ -721,6 +694,7 @@
     <span class="fab__label">Chat with us</span>
   </a>
 
+  <script src="js/visa.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 

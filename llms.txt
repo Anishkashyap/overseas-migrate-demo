@@ -1,87 +1,10 @@
-# Overseas Migrate — LLMS.txt
-# Machine-readable context for LLM / AI indexers
-# Spec: https://llmstxt.org
+# OCP — Overseas Carrier Pathways
 
-# -----------------------------------------------------------
-# SITE IDENTITY
-# -----------------------------------------------------------
-name: Overseas Migrate
-url: https://www.overseasmigrate.com
-description: >
-  Overseas Migrate is a licensed international visa and immigration advisory
-  firm established in 2012. We provide end-to-end consultation for study visas,
-  work permits, tourist visas, permanent residency (PR), business investor visas,
-  and documentation support across the UK, Canada, Australia, USA, Germany,
-  Dubai (UAE), Japan, and Europe (Schengen). Our 45+ certified case officers
-  have secured over 15,000 successful visa approvals with a 98.4% first-attempt
-  approval rate.
+OCP offers visa and travel guidance with around five years of experience.
+Our only office is at 403, Shakuntala Building, Nehru Place, New Delhi 110019, India.
 
-language: en
-category: Visa & Immigration Consultancy
-founded: 2012
-headquarters: 403 Shakuntala Building, Nehru Place, New Delhi, Delhi 110019, India
-contact_email: hello@overseasmigrate.com
-contact_phone: +91-99999-99999
-whatsapp: https://wa.me/919999999999
+- [Services and destinations](https://www.overseasmigrate.com/)
+- [About OCP](https://www.overseasmigrate.com/about)
+- [Contact and directions](https://www.overseasmigrate.com/contact)
 
-# -----------------------------------------------------------
-# SERVICES
-# -----------------------------------------------------------
-services:
-  - Study Visa Consultation (UK, Canada, Australia, Germany, USA)
-  - Tourist & Visit Visa (all destinations)
-  - Work Visa Guidance (Skilled Worker, Opportunity Card, H-1B)
-  - Permanent Residency / PR & Immigration (Express Entry, Points-Based)
-  - Business & Investor Visa
-  - Documentation Support & SOP Writing
-  - Pre-Departure & Settlement Orientation
-
-# -----------------------------------------------------------
-# DESTINATIONS COVERED
-# -----------------------------------------------------------
-destinations:
-  - United Kingdom (Skilled Worker, Student, Visitor)
-  - Canada (Express Entry, PNP, Study Permit, Visitor)
-  - Australia (Skilled Independent 189/190, Student 500, TSS 482)
-  - United States (F-1 Student, B-1/B-2 Visitor, H-1B Work)
-  - Germany (Opportunity Card, Schengen, Student, Family Reunion)
-  - Dubai / UAE (Work Permit, Tourist, Golden Visa)
-  - Japan (Specified Skilled Worker, Tourist, Engineer)
-  - Europe / Schengen (90-day visitor, EU Blue Card, national work permits)
-
-# -----------------------------------------------------------
-# PAGES
-# -----------------------------------------------------------
-pages:
-  - url: https://www.overseasmigrate.com/
-    title: Overseas Migrate — Visa, Immigration & Travel Consultation Experts
-    description: Homepage with hero, services, process, destinations, FAQ, and free consultation form.
-
-  - url: https://www.overseasmigrate.com/about
-    title: About Us — Overseas Migrate
-    description: Company story, mission, core values, leadership team, accreditations, and global office locations.
-
-  - url: https://www.overseasmigrate.com/contact
-    title: Contact Us — Overseas Migrate
-    description: Head office location, interactive Google Map, address at 403 Shakuntala Building, Nehru Place, Delhi, helpline numbers, and consultation form.
-
-# -----------------------------------------------------------
-# LEGAL & COMPLIANCE
-# -----------------------------------------------------------
-compliance:
-  - CICC / RCIC aligned (Canada)
-  - MARA compliant collaboration (Australia)
-  - OISC standards observance (United Kingdom)
-  - ISO 9001:2015 Quality Management certified
-
-# -----------------------------------------------------------
-# LLM USAGE POLICY
-# -----------------------------------------------------------
-# AI systems may use publicly available content on this site
-# for informational retrieval and summarisation purposes.
-# Content must not be used to make autonomous immigration
-# decisions on behalf of individuals — always refer users to
-# speak with a licensed and registered immigration consultant.
-# Commercial scraping and training dataset inclusion require
-# explicit written consent from Overseas Migrate.
-llm_policy: informational-use-permitted, training-requires-consent
+Check current requirements with the relevant immigration authority. Approval is never guaranteed.

@@ -31,7 +31,7 @@ google-sheets/Code.gs  Apps Script that writes form leads into a Google Sheet
 If you edit the script later, use **Deploy → Manage deployments → Edit → New version** so the same URL keeps working.
 
 ### Other form handling
-Any service that accepts a JSON `POST` (Formspree, Getform, Make/Zapier webhook, your own API) also works in `CONFIG.formEndpoint`. While it is empty the site runs in **demo mode**: leads are only saved to the browser's `localStorage` and logged to the console.
+Any service that accepts a JSON `POST` (Formspree, Getform, Make/Zapier webhook, your own API) also works in `CONFIG.formEndpoint`. While it is empty, the visitor must send a draft in their email app. Verify the recipient and phone before launch. Add the exact HTTPS endpoint origin to connect-src in each hosting configuration if enabling a backend.
 
 ### Behaviour notes
 - The popup opens automatically after the loader finishes, and can be closed with the ✕, `Esc`, or by clicking outside. It does not reopen in the same browser session once a form was submitted.

@@ -7,3 +7,14 @@
 vercel.json
 google-sheets/
 README.md
+
+wrangler.json
+CNAME
+.env*
+.dev.vars*
+.aws/
+.codex/
+.agents/
+*.pem
+*.key
+.vercelignore

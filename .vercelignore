@@ -1,0 +1,16 @@
+google-sheets/
+README.md
+.htaccess
+_headers
+_redirects
+
+wrangler.json
+CNAME
+.env*
+.dev.vars*
+.aws/
+.codex/
+.agents/
+*.pem
+*.key
+.vercelignore

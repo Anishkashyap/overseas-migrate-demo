@@ -1,5 +1,5 @@
 /* =========================================================
-   Overseas Migrate – Interactions
+   OCP – Interactions
    Loader · Navigation · Carousel · Consultation form · Reveal
    ========================================================= */
 (() => {
@@ -11,11 +11,11 @@
   const CONFIG = {
     // WhatsApp Business number: country code + number, digits only (placeholder!)
     whatsappNumber: '919999999999',
-    whatsappMessage: 'Hello Overseas Migrate! I would like to know more about your visa consultation services.',
+    whatsappMessage: 'Hello OCP! I would like to know more about your visa consultation services.',
     // Google Sheets: paste your deployed Apps Script Web App URL here
     // (ends with /exec). See README.md → "Send form data to Google Sheets".
     // Any other JSON endpoint (Formspree, your API…) also works.
-    // Leave empty for demo mode (stores leads in localStorage only).
+    // Leave empty to prepare an email draft in the visitor’s email app.
     formEndpoint: '',
     // Carousel autoplay interval (ms)
     carouselInterval: 6000,
@@ -92,7 +92,7 @@
   // Smooth scroll for in-page navigation anchors without interfering with wheel/trackpad scrolling
   document.addEventListener('click', e => {
     const link = e.target.closest('a[href^="#"]');
-    if (!link) return;
+    if (!link || link.hasAttribute('data-open-form')) return;
     const href = link.getAttribute('href');
     if (!href || href === '#' || href.startsWith('#country-')) return;
     const target = document.querySelector(href);
@@ -242,7 +242,7 @@
      --------------------------------------------------------- */
   const hero = $('#home');
   const viewport = $('#hero-viewport');
-  const slides = $$('.slide', viewport);
+  const slides = viewport ? $$('.slide', viewport) : [];
   const dotsWrap = $('#hero-dots');
   const prevBtn = $('#hero-prev');
   const nextBtn = $('#hero-next');
@@ -475,28 +475,30 @@
     submitBtn.disabled = false;
   }
 
-  function selectOption(select, value) {
-    if (!value) return;
-    const opt = Array.from(select.options).find(o => o.value === value || o.text === value);
-    if (opt && !opt.disabled) { select.value = opt.value; validateField(select.name, { silent: false }); }
-  }
 
   function openModal(opts = {}) {
+    if (modal?.open) return;
+    if (!successView.hidden) resetForm();
+    if (opts.country || opts.reason) {
+      fields.country.el.value = opts.country || '';
+      fields.reason.el.value = opts.reason || '';
+      for (const field of [fields.country, fields.reason]) {
+        field.el.closest('.field').classList.remove('has-error','is-valid');
+        field.el.removeAttribute('aria-invalid');
+        field.err.textContent = '';
+      }
+    }
+    form.dispatchEvent(new Event('visa:change'));
     if (!modal) {
       if (form) {
         form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        selectOption(fields.country.el, opts.country);
-        selectOption(fields.reason.el, opts.reason);
         if (fields.name && fields.name.el) fields.name.el.focus();
       }
       return;
     }
-    if (modal.open) return;
     lastFocused = document.activeElement;
-    if (!successView.hidden) resetForm();
-    selectOption(fields.country.el, opts.country);
-    selectOption(fields.reason.el, opts.reason);
     modal.showModal();
+    modal.querySelector('.modal__main').scrollTop = 0;
     body.classList.add('modal-open');
     document.dispatchEvent(new CustomEvent('modal:toggle', { detail: { open: true } }));
     if (window.matchMedia('(pointer: fine)').matches && !formView.hidden) {
@@ -528,6 +530,13 @@
     openModal({ country: trigger.dataset.country, reason: trigger.dataset.reason });
   });
 
+  // A local draft requires an explicit send in the visitor's email app.
+  if (form && !CONFIG.formEndpoint) {
+    submitBtn.querySelector('.btn__label').textContent = 'Prepare enquiry email';
+    const note = form.querySelector('.form-note');
+    if (note) note.textContent = 'Review and send in your email app. This site does not store your enquiry.';
+  }
+
   // Submit
   if (form) {
     form.addEventListener('submit', async e => {
@@ -543,7 +552,14 @@
 
       const data = Object.fromEntries(Object.keys(fields).map(k => [k, fields[k].el.value.trim()]));
       data.submittedAt = new Date().toISOString();
-      data.page = location.href;
+      data.page = location.origin + location.pathname;
+      if (!CONFIG.formEndpoint) {
+        const message = Object.keys(fields).map(key => key + ': ' + data[key]).join('\n');
+        formError.textContent = 'Send the draft in your email app. If it did not open, email hello@overseasmigrate.com directly.';
+        formError.hidden = false;
+        location.href = 'mailto:hello@overseasmigrate.com?subject=OCP%20consultation&body=' + encodeURIComponent(message);
+        return;
+      }
 
       submitBtn.classList.add('is-loading');
       submitBtn.disabled = true;
@@ -565,12 +581,6 @@
             });
             if (!res.ok) throw new Error(`Server responded with ${res.status}`);
           }
-        } else {
-          const leads = JSON.parse(localStorage.getItem('om_leads') || '[]');
-          leads.push(data);
-          localStorage.setItem('om_leads', JSON.stringify(leads));
-          console.info('[Overseas Migrate] Lead captured (demo mode – set CONFIG.formEndpoint):', data);
-          await new Promise(r => setTimeout(r, 800));
         }
         showSuccess(data);
       } catch (err) {
@@ -587,13 +597,6 @@
     try { sessionStorage.setItem('om_submitted', '1'); } catch (_) { /* ignore */ }
     const successName = $('#success-name');
     if (successName) successName.textContent = data.name.split(/\s+/)[0];
-    const msg =
-      `Hello Overseas Migrate! My name is ${data.name}.\n` +
-      `I'd like a free consultation.\n\n` +
-      `Reason: ${data.reason}\nDesired country: ${data.country}\nQualification: ${data.qualification}\n` +
-      `Email: ${data.email}\nPhone: ${data.phone}`;
-    const successWa = $('#success-wa');
-    if (successWa) successWa.href = waLink(msg);
     if (formView) formView.hidden = true;
     if (successView) successView.hidden = false;
     const title = $('#success-title');
@@ -606,10 +609,10 @@
 
   // Auto-open the popup once the loader has gone (only on pages that have a modal dialog)
   document.addEventListener('app:ready', () => {
-    if (!modal) return;
+    if (!modal || !hero) return;
     let submitted = false;
     try { submitted = sessionStorage.getItem('om_submitted') === '1'; } catch (_) { /* ignore */ }
-    if (!submitted) setTimeout(() => openModal(), CONFIG.popupDelay);
+    if (!submitted) setTimeout(() => { if (!modal.open && !lastFocused) openModal(); }, CONFIG.popupDelay);
   });
 
   /* ---------------------------------------------------------

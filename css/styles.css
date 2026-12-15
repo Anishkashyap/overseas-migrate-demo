@@ -1,5 +1,5 @@
 /* =========================================================
-   Overseas Migrate – Stylesheet
+   OCP – Stylesheet
    Orange-led brand system · mobile-first · accessible
    ========================================================= */
 
@@ -389,17 +389,11 @@ em {
   filter: drop-shadow(0 3px 4px rgba(194, 65, 12, .4));
 }
 
-.loader__brand {
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 1.6rem;
-  color: var(--ink);
-  letter-spacing: -.01em;
-}
-
-.loader__brand span {
-  color: var(--orange-600);
-  font-weight: 800;
+.loader__brand img {
+  display: block;
+  width: 170px;
+  height: auto;
+  margin: auto;
 }
 
 .loader__bar {
@@ -505,47 +499,33 @@ em {
   color: var(--ink);
 }
 
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
+.brand {
+  flex-direction: column;
+  gap: 2px;
+}
+.brand img, .ocp-badge img {
+  display: block;
+  width: clamp(108px, 32vw, 132px);
+  height: auto;
+}
+.brand small {
+  font: 600 11px/1.2 var(--font-head);
+}
+.brand--light, .ocp-badge {
+  display: inline-flex;
+  vertical-align: middle;
+  background: #fff;
+  padding: 8px 14px;
   border-radius: 12px;
-  color: #fff;
-  background: var(--grad-brand);
-  box-shadow: 0 6px 16px rgba(234, 88, 12, .35);
-  transition: transform .35s var(--ease);
+}
+.brand--light small { color: #0b2944; }
+
+.contact-split > *, .contact-card__content {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.brand__mark svg {
-  width: 22px;
-  height: 22px;
-  transform: rotate(45deg);
-}
 
-.brand:hover .brand__mark {
-  transform: rotate(-8deg) scale(1.06);
-}
-
-.brand__text {
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -.02em;
-}
-
-.brand__text b {
-  color: var(--orange-600);
-  font-weight: 800;
-}
-
-.brand--light,
-.brand--light:hover {
-  color: #fff;
-}
-
-.brand--light .brand__text b {
-  color: var(--orange-400);
-}
 
 .nav-toggle {
   display: grid;
@@ -1195,9 +1175,7 @@ em {
     font-size: .86rem;
   }
 
-  .brand__text {
-    font-size: 1.2rem;
-  }
+
 }
 
 /* =========================================================
@@ -2206,24 +2184,30 @@ em {
   border-top: 1px solid rgba(255, 255, 255, .1);
   font-size: .88rem;
 }
-.footer__brand-mark {
-  font-family: var(--font-head);
-  font-weight: 800;
-  font-size: .95rem;
-  color: rgba(255, 255, 255, .25);
-  letter-spacing: .02em;
-  order: -1;
+.footer__bottom p {
+  margin: 0;
 }
+.footer__bottom strong {
+  color: #fff;
+}
+.footer__bottom p:last-child {
+  font-size: .8rem;
+}
+
 @media (min-width: 720px) {
   .footer__bottom {
     flex-direction: row;
-    align-items: center;
     justify-content: space-between;
+    gap: 1.5rem;
     text-align: left;
-    gap: .4rem 1.5rem;
   }
-  .footer__brand-mark {
-    order: 0;
+
+  .footer__bottom p:first-child {
+    flex-shrink: 0;
+  }
+
+  .footer__bottom p:last-child {
+    text-align: right;
   }
 }
 
@@ -3574,7 +3558,7 @@ em {
               radial-gradient(circle at 15% 85%, rgba(194, 65, 12, 0.15) 0%, transparent 45%),
               linear-gradient(180deg, #17110C 0%, #231913 100%);
   color: #FFFFFF;
-  padding: calc(var(--header-h) + 3.5rem) 0 4rem;
+  padding: 3.5rem 0 4rem;
   overflow: hidden;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -4466,3 +4450,26 @@ em {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+/* Delhi office and consultation process */
+.ocp-intro {background:radial-gradient(ellipse at right top,#59341e,transparent 62%),#201912;color:white;padding:clamp(3rem,7vw,7rem) 0}
+.ocp-split {display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:clamp(2rem,7vw,7rem)}
+.ocp-intro h1 {color:white;font-size:clamp(2.4rem,5vw,5rem);line-height:1.05;letter-spacing:-.04em;margin:1rem 0}
+.ocp-intro em {display:block;color:#ffa45c;font-style:normal}
+.ocp-intro p {color:#eee4dd;max-width:53ch;font-size:1.1rem;margin-bottom:2rem}
+.ocp-intro aside {padding:clamp(1.4rem,3vw,3rem);border-radius:1.4rem;background:#fff7ed;color:#302015;border-top:5px solid #f97316}
+.ocp-intro aside .icon {width:2rem;height:2rem;color:#c2410c}
+.ocp-intro h2 {font-size:1.65rem;margin-top:1rem}
+.ocp-intro address {font-style:normal;margin:1rem 0 1.6rem}
+.ocp-intro aside a,.visa-guide a {font-weight:700;color:#ab380a;text-decoration:underline;text-underline-offset:.2em}
+.ocp-steps ol {display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;list-style:none;margin:2rem 0;padding:0;counter-reset:step}
+.ocp-steps li {counter-increment:step;border-top:1px solid #ebd8ca;padding-top:1rem;color:#60554c}
+.ocp-steps li::before {content:counter(step,decimal-leading-zero);color:#b9420b;font-weight:700}
+.ocp-steps h3 {margin:.6rem 0;color:#261e18}
+@media(max-width:760px){.ocp-split,.ocp-steps ol {grid-template-columns:1fr}}
+
+.visa-guide {margin-top:1.25rem;padding:1.15rem;background:#fff7ed;border:1px solid #fed7aa;border-radius:1rem;color:#49372e;font-size:.92rem;line-height:1.55;text-align:left}
+.visa-guide h3 {color:#922f08;font-size:1.18rem}
+.visa-guide h4 {margin:.85rem 0 .2rem;color:#302117;font-size:.96rem}
+.visa-guide ul {list-style:disc;padding-left:1.2rem;margin:.35rem 0 .8rem}
+.visa-guide li+li {margin-top:.4rem}
+.visa-guide small {display:block;margin-top:.7rem;font-size:.82rem}
