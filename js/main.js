@@ -422,17 +422,34 @@
       return '';
     },
     phone(v) {
-      v = v.trim();
-      if (!v) return 'Please enter your phone number.';
-      if (!/^\+?[\d\s\-().]+$/.test(v)) return 'Phone can only contain digits, spaces, + and dashes.';
-      const digits = v.replace(/\D/g, '');
-      if (digits.length < 7 || digits.length > 15) return 'Enter a valid number (7–15 digits).';
-      return '';
+      return /^[0-9]{10}$/.test(v) ? '' : 'Enter exactly 10 digits without +91, spaces or symbols.';
     },
     qualification: v => (v ? '' : 'Please select your highest qualification.'),
     reason:        v => (v ? '' : 'Please select your reason for visit.'),
     country:       v => (v ? '' : 'Please select your desired country.')
   };
+
+  const phoneInput = fields.phone.el;
+  // Reject a long paste before maxlength can silently truncate it.
+  phoneInput.addEventListener('paste', event => {
+    const pasted = event.clipboardData.getData('text/plain');
+    const next = phoneInput.value.slice(0, phoneInput.selectionStart) + pasted +
+      phoneInput.value.slice(phoneInput.selectionEnd);
+    if (!/^[0-9]{0,10}$/.test(next)) {
+      event.preventDefault();
+      phoneInput.value = '';
+      validateField('phone');
+    }
+  });
+  phoneInput.addEventListener('input', () => {
+    if (!/^[0-9]{0,10}$/.test(phoneInput.value)) {
+      phoneInput.value = '';
+      validateField('phone');
+    }
+  });
+  phoneInput.addEventListener('beforeinput', event => {
+    if (event.data && /[^0-9]/.test(event.data)) event.preventDefault();
+  });
 
   function validateField(key, { silent = false } = {}) {
     const { el, err } = fields[key];
