@@ -1,17 +1,7 @@
-# robots.txt — OCP
-# https://www.overseasmigrate.com
-
 User-agent: *
 Allow: /
-
-# Block admin / build artefacts
+Disallow: /api/
 Disallow: /google-sheets/
-Disallow: /hero/assets/
 Disallow: /.git/
 
-# Crawl-delay hint for polite bots
-Crawl-delay: 5
-
-# Sitemap & LLM context
-Sitemap: https://www.overseasmigrate.com/sitemap.xml
-# LLM Context: https://www.overseasmigrate.com/llms.txt
+Sitemap: https://ocpvisa.com/sitemap.xml
