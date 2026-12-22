@@ -421,8 +421,8 @@
               </div>
               <div class="field">
                 <label for="f-phone">Phone number</label>
-                <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel"
-                  placeholder="+91 98765 43210" required aria-describedby="e-phone">
+                <input type="tel" id="f-phone" name="phone" autocomplete="tel-national" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}"
+                  placeholder="10 digits without +91" required aria-describedby="e-phone">
                 <p class="field__error" id="e-phone" role="alert"></p>
               </div>
             </div>

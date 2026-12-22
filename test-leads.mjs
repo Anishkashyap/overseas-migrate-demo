@@ -7,6 +7,7 @@ for (const page of ['index.html','about.html','contact.html']) {
   const html = read(page);
   for (const part of ['name="consent" required','id="verification"','id="submit-btn" disabled'])
     assert.ok(html.includes(part),page);
+  assert.match(html, /id="f-phone"[^>]*minlength="10" maxlength="10" pattern="\[0-9\]\{10\}"/);
 }
 const rows = [];
 const sheet = {
@@ -39,7 +40,7 @@ const mockFetch = async (url,opts)=>{
   return Response.json(post({postData:{contents:opts.body}}));
 };
 const handler = new Function('fetch',read('functions/api/leads.js').replace('export ','')+';return onRequest')(mockFetch);
-const sample = {name:'Test Person',email:'sample@example.com',phone:'+910000000000',reason:'Other',
+const sample = {name:'Test Person',email:'sample@example.com',phone:'0123456789',reason:'Other',
   qualification:'Other',country:'Canada',page:'/',consent:true,id:crypto.randomUUID(),token:'dummy'};
 async function submit(changes={},config=env){
   const body=JSON.stringify({...sample,...changes});
@@ -49,7 +50,9 @@ async function submit(changes={},config=env){
 }
 assert.equal(await submit({},{}),503);
 assert.equal(await submit({consent:false}),400);
-assert.equal(await submit({phone:'foo'}),400);
+for (const phone of ['', '123456789', '12345678901', '+911234567890', '12345 67890', '12345-6789', '123456789a', ' 0123456789 ', 1234567890]) {
+  assert.equal(await submit({phone}),400);
+}
 assert.equal(await submit({website:'spam'}),400);
 verified=false;
 assert.equal(await submit(),403);
@@ -62,6 +65,6 @@ assert.equal(await submit(),200);
 assert.equal(await submit(),200);
 assert.equal(rows.length,2);
 assert.equal(rows[1][9],'New');
-assert.equal(rows[1][3],"'"+sample.phone);
+assert.equal(rows[1][3],sample.phone);
 for(const expected of [200,200,429]) assert.equal(await submit({id:crypto.randomUUID()}),expected);
 console.log('Lead tests passed');
