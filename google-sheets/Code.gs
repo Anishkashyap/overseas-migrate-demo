@@ -1,77 +1,49 @@
-/**
- * Overseas Migrate – Google Sheets lead collector
- *
- * Paste this into Extensions → Apps Script of your Google Sheet,
- * then Deploy → New deployment → Web app
- *   Execute as: Me
- *   Who has access: Anyone
- * and copy the Web App URL (ends in /exec) into CONFIG.formEndpoint in js/main.js.
- */
+// Run setup once from the private spreadsheet's bound Apps Script editor.
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('SHEET_ID', SpreadsheetApp.getActiveSpreadsheet().getId());
+  if (!props.getProperty('LEAD_SECRET')) props.setProperty('LEAD_SECRET', Utilities.getUuid() + Utilities.getUuid());
+}
 
-const SHEET_NAME = 'Leads';
-const HEADERS = ['Submitted At', 'Name', 'Email', 'Phone', 'Qualification', 'Reason for Visit', 'Desired Country', 'Page'];
-
-// Optional: get an email for every new lead (leave '' to disable)
-const NOTIFY_EMAIL = '';
+function output(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
 
 function doPost(e) {
+  const props = PropertiesService.getScriptProperties();
+  const secret = props.getProperty('LEAD_SECRET');
+  if (!secret || !e.postData || e.postData.contents.length > 8192) return output({ok:false});
+  const {secret: supplied, lead} = JSON.parse(e.postData.contents);
+  if (secret !== supplied || !lead || lead.consent !== true) return output({ok:false});
   const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
   try {
-    lock.waitLock(10000);
-
-    const data = JSON.parse((e.postData && e.postData.contents) || '{}');
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName(SHEET_NAME);
-
-    if (!sheet) {
-      sheet = ss.insertSheet(SHEET_NAME);
-    }
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(HEADERS);
-      sheet.getRange(1, 1, 1, HEADERS.length)
-        .setFontWeight('bold').setBackground('#F97316').setFontColor('#FFFFFF');
+    const book = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+    const sheet = book.getSheetByName('Leads') || book.insertSheet('Leads');
+    const headers = ['Submitted At (IST)','Name','Email','Phone','Qualification','Reason for Visit','Desired Country','Page','Enquiry ID','Status','Assigned counsellor','Follow-up date','Remarks','Consent'];
+    if (!sheet.getLastRow()) {
+      sheet.appendRow(headers);
+      sheet.getRange(1,1,1,headers.length).setFontWeight('bold').setBackground('#ad4100').setFontColor('#ffffff');
       sheet.setFrozenRows(1);
     }
-
-    const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
-    // Prefix values starting with = + - @ so spreadsheet formulas can't be injected
-    const safe = v => {
-      v = String(v == null ? '' : v).trim().slice(0, 500);
-      return /^[=+\-@]/.test(v) ? "'" + v : v;
-    };
-
-    sheet.appendRow([
-      stamp,
-      safe(data.name),
-      safe(data.email),
-      safe(data.phone),
-      safe(data.qualification),
-      safe(data.reason),
-      safe(data.country),
-      safe(data.page)
-    ]);
-
-    if (NOTIFY_EMAIL) {
-      MailApp.sendEmail({
-        to: NOTIFY_EMAIL,
-        subject: 'New consultation request – ' + safe(data.name),
-        body: HEADERS.slice(1, 7).map((h, i) =>
-          h + ': ' + [data.name, data.email, data.phone, data.qualification, data.reason, data.country][i]
-        ).join('\n')
-      });
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
+    const last = sheet.getLastRow();
+    if (last > 1 && sheet.getRange(2,9,last-1,1).createTextFinder(lead.id).matchEntireCell(true).findNext())
+      return output({ok:true,id:lead.id});
+    const cache = CacheService.getScriptCache();
+    const key = 'phone-' + lead.phone.replace(/\D/g,'');
+    const count = Number(cache.get(key) || 0);
+    if (count >= 3) return output({limited:true});
+    const safe = value => /^[=+\-@]/.test(value) ? "'" + value : value;
+    const stamp = Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd HH:mm:ss');
+    const values = [lead.name,lead.email,lead.phone,lead.qualification,lead.reason,lead.country,lead.page];
+    const rule = SpreadsheetApp.newDataValidation().requireValueInList(['New','Contacted','Processing','Converted','Closed'],true).setAllowInvalid(false).build();
+    sheet.getRange(last+1,10).setDataValidation(rule);
+    sheet.getRange(last+1,4).setNumberFormat('@');
+    sheet.getRange(last+1,1,1,headers.length).setValues([[stamp,...values.map(safe),lead.id,'New','','','','Yes']]);
+    SpreadsheetApp.flush();
+    cache.put(key,String(count+1),600);
+    return output({ok:true,id:lead.id});
   } finally {
     lock.releaseLock();
   }
-}
-
-// Visiting the /exec URL in a browser should show this message
-function doGet() {
-  return ContentService.createTextOutput('Overseas Migrate lead collector is running.');
 }
