@@ -12,11 +12,7 @@
     // WhatsApp Business number: country code + number, digits only (placeholder!)
     whatsappNumber: '919999999999',
     whatsappMessage: 'Hello OCP! I would like to know more about your visa consultation services.',
-    // Google Sheets: paste your deployed Apps Script Web App URL here
-    // (ends with /exec). See README.md → "Send form data to Google Sheets".
-    // Any other JSON endpoint (Formspree, your API…) also works.
-    // Leave empty to prepare an email draft in the visitor’s email app.
-    formEndpoint: '',
+    formEndpoint: '/api/leads',
     // Carousel autoplay interval (ms)
     carouselInterval: 6000,
     // Minimum loader display time (ms) so the animation is perceptible
@@ -472,7 +468,6 @@
     formView.hidden = false;
     successView.hidden = true;
     submitBtn.classList.remove('is-loading');
-    submitBtn.disabled = false;
   }
 
 
@@ -530,65 +525,75 @@
     openModal({ country: trigger.dataset.country, reason: trigger.dataset.reason });
   });
 
-  // A local draft requires an explicit send in the visitor's email app.
-  if (form && !CONFIG.formEndpoint) {
-    submitBtn.querySelector('.btn__label').textContent = 'Prepare enquiry email';
-    const note = form.querySelector('.form-note');
-    if (note) note.textContent = 'Review and send in your email app. This site does not store your enquiry.';
-  }
-
-  // Submit
   if (form) {
+    const status = form.querySelector('.form-note');
+    let widget, token, pending, busy = false;
+    function unavailable() {
+      submitBtn.disabled = true;
+      status.textContent = 'Online enquiries are unavailable. Please try again later.';
+    }
+    async function initialise() {
+      try {
+        const response = await fetch(CONFIG.formEndpoint, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) return unavailable();
+        const { sitekey } = await response.json();
+        if (!sitekey) return unavailable();
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.onerror = unavailable;
+        script.onload = () => {
+          widget = window.turnstile.render('#verification', {
+            sitekey, action: 'consultation', size: 'flexible',
+            callback(value) {
+              token = value;
+              status.textContent = 'Your enquiry will be saved for the OCP team.';
+              submitBtn.disabled = busy;
+            },
+            'expired-callback'() {
+              token = '';
+              submitBtn.disabled = true;
+              status.textContent = 'Refreshing verification…';
+            },
+            'error-callback'() { token = ''; unavailable(); }
+          });
+        };
+        document.head.appendChild(script);
+      } catch { unavailable(); }
+    }
+    initialise();
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (busy || !token || form.elements.website.value) return;
       formError.hidden = true;
-
-      const results = Object.keys(fields).map(k => [k, validateField(k)]);
-      const firstInvalid = results.find(([, ok]) => !ok);
-      if (firstInvalid) { fields[firstInvalid[0]].el.focus(); return; }
-
-      // Honeypot – bots fill hidden fields
-      if (form.elements.website && form.elements.website.value) return;
-
+      const invalid = Object.keys(fields).map(k => [k, validateField(k)]).find(([, ok]) => !ok);
+      if (invalid) { fields[invalid[0]].el.focus(); return; }
+      if (!form.elements.consent.reportValidity()) return;
       const data = Object.fromEntries(Object.keys(fields).map(k => [k, fields[k].el.value.trim()]));
-      data.submittedAt = new Date().toISOString();
-      data.page = location.origin + location.pathname;
-      if (!CONFIG.formEndpoint) {
-        const message = Object.keys(fields).map(key => key + ': ' + data[key]).join('\n');
-        formError.textContent = 'Send the draft in your email app. If it did not open, email hello@overseasmigrate.com directly.';
-        formError.hidden = false;
-        location.href = 'mailto:hello@overseasmigrate.com?subject=OCP%20consultation&body=' + encodeURIComponent(message);
-        return;
-      }
-
-      submitBtn.classList.add('is-loading');
+      const signature = JSON.stringify(data);
+      if (pending?.signature !== signature) pending = { signature, id: crypto.randomUUID() };
+      busy = true;
       submitBtn.disabled = true;
-
+      submitBtn.classList.add('is-loading');
       try {
-        if (CONFIG.formEndpoint) {
-          if (/script\.google\.com/.test(CONFIG.formEndpoint)) {
-            await fetch(CONFIG.formEndpoint, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(data)
-            });
-          } else {
-            const res = await fetch(CONFIG.formEndpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-              body: JSON.stringify(data)
-            });
-            if (!res.ok) throw new Error(`Server responded with ${res.status}`);
-          }
-        }
+        const response = await fetch(CONFIG.formEndpoint, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, page: location.pathname, id: pending.id, consent: true, token }),
+          signal: AbortSignal.timeout(40000)
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw response.status;
+        pending = null;
         showSuccess(data);
-      } catch (err) {
-        console.error(err);
-        formError.textContent = 'Sorry, something went wrong while sending your request. Please try again or reach us on WhatsApp.';
+      } catch (error) {
+        formError.textContent = error === 429 ? 'Too many requests. Please wait 10 minutes before trying again.'
+          : 'We could not confirm your enquiry. Please check your details and try again.';
         formError.hidden = false;
+      } finally {
+        busy = false;
+        token = '';
+        submitBtn.disabled = true;
         submitBtn.classList.remove('is-loading');
-        submitBtn.disabled = false;
+        window.turnstile.reset(widget);
       }
     });
   }
