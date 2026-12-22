@@ -24,8 +24,7 @@ export async function onRequest({ request, env }) {
   }
   if (!/^\p{L}[\p{L} .'’-]{1,99}$/u.test(lead.name) ||
       !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(lead.email) ||
-      !/^\+?[\d ().-]{7,30}$/.test(lead.phone) ||
-      !/^\d{7,15}$/.test(lead.phone.replace(/\D/g,'')) ||
+      !/^[0-9]{10}$/.test(data.phone) ||
       !/^\/(?:(?:index|about|contact)(?:\.html|\/)?)?$/.test(lead.page) ||
       !['UK','Canada','Australia','US','Germany','Dubai','Japan','Europe'].includes(lead.country) ||
       !['High School (10th)','Higher Secondary (12th)','Diploma','Bachelor’s Degree','Master’s Degree','Doctorate (PhD)','Other'].includes(lead.qualification) ||
