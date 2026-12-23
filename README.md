@@ -19,7 +19,7 @@ Email delivery is disabled. The website only accepts enquiries when all four Pag
 | LEAD_SECRET | Generated script property | Secret |
 
 7. Before switching the domain, test on a staging hostname allowed in Turnstile. Check /api/leads returns only a public site key. Submit synthetic enquiries from home, about and contact. Confirm one Leads row per submission with IST time, consent, ID and New status. Test the status dropdown. Check the unavailable state with missing settings. No email is sent.
-8. Confirm business phone, WhatsApp (replace 919999999999 throughout), contact details, privacy notice and retention period with the client. Connect the custom domain under Pages. Preserve existing mail DNS records. Limit spreadsheet sharing and schedule private backups with the owner.
+8. Confirm business phone, WhatsApp, contact details, privacy notice and retention period with the client. Connect the custom domain under Pages. Preserve existing mail DNS records. Limit spreadsheet sharing and schedule private backups with the owner.
 
 ## Operations
 

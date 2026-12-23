@@ -10,7 +10,7 @@
      --------------------------------------------------------- */
   const CONFIG = {
     // WhatsApp Business number: country code + number, digits only (placeholder!)
-    whatsappNumber: '919999999999',
+    whatsappNumber: '918929977387',
     whatsappMessage: 'Hello OCP! I would like to know more about your visa consultation services.',
     formEndpoint: '/api/leads',
     // Carousel autoplay interval (ms)
