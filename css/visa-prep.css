@@ -1,0 +1,25 @@
+/* The preparation checklist is independent of the enquiry form. */
+.prep-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  margin: 3rem 0;
+  align-items: center;
+}
+.prep-grid h2, .prep-links h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: .6rem 0; }
+.prep-grid p + p, .prep-links h3 { margin-top: 1.4rem; }
+.prep-list {
+  min-width: 0;
+  border: 1px solid #efcfb7;
+  background: #fff8f1;
+  border-radius: 1rem;
+  padding: 1.4rem;
+}
+.prep-list legend { font: 700 1.25rem/1.3 var(--font-head); color: #352215; }
+.prep-list label { display: flex; align-items: center; gap: .75rem; min-height: 48px; cursor: pointer; border-bottom: 1px solid #efdfd1; padding: .55rem 0; }
+.prep-list input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: #a93c05; }
+.prep-list small { display: block; margin-top: .9rem; color: #60554c; }
+.prep-links { border-top: 1px solid #efcfb7; padding-top: 1.6rem; }
+.prep-links nav { display: flex; gap: .8rem 1.6rem; flex-wrap: wrap; margin-top: .8rem; }
+.prep-links a { font-weight: 600; color: #a03606; text-decoration: underline; text-underline-offset: .23em; }
+@media (max-width: 760px) { .prep-grid { grid-template-columns: 1fr; } }
